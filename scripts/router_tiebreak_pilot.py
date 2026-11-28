@@ -28,12 +28,22 @@ Modes. off: chat_template_kwargs enable_thinking false, max_tokens 64.
 on: enable_thinking true, reasoning_effort "medium", max_tokens 4096. Both
 temperature 0, on the same 200 issues.
 
+Mode on_v2: the "on" request and prompt, except that component
+descriptions come from data/spark_components_asof_2023.json (generated
+as of 2023-01-01 for components without a JIRA description) and each
+candidate shows its 8 most recent as-of training titles instead of 3. It
+runs on sample 1 and on sample 2: 200 further validation issues below
+t90, excluding sample 1, drawn with default_rng(43) and saved to
+scratch/tiebreak/sample2.json.
+
 Resumable: each response is cached to scratch/tiebreak/<mode>/<key>.json
 and skipped if present.
 
 Run:
     .venv/bin/python scripts/router_tiebreak_pilot.py run off
     .venv/bin/python scripts/router_tiebreak_pilot.py run on
+    .venv/bin/python scripts/router_tiebreak_pilot.py run on_v2 1
+    .venv/bin/python scripts/router_tiebreak_pilot.py run on_v2 2
     .venv/bin/python scripts/router_tiebreak_pilot.py report
 """
 import json
@@ -60,7 +70,11 @@ from router_hippocampus import (  # noqa: E402
 SRC, W = "knn10", 0.25
 OUT = REPO / "scratch" / "tiebreak"
 SAMPLE_PATH = OUT / "sample.json"
+SAMPLE2_PATH = OUT / "sample2.json"
 COMPONENTS_PATH = REPO / "data" / "spark_components.json"
+COMPONENTS_V2_PATH = REPO / "data" / "spark_components_asof_2023.json"
+SEED2 = 43
+N_RECENT_V2 = 8
 N_SAMPLE = 200
 SEED = 42
 TOPK = 5
@@ -70,7 +84,10 @@ MODES = {
     "off": {"max_tokens": 64, "chat_template_kwargs": {"enable_thinking": False}},
     "on": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True},
            "reasoning_effort": "medium"},
+    "on_v2": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True},
+              "reasoning_effort": "medium"},
 }
+V1_MODES = ("off", "on")
 
 
 def doc_t90():
@@ -140,6 +157,23 @@ def get_sample(val, t90):
     return pop, [pop[i] for i in idx]
 
 
+def get_sample2(pop, sample1):
+    """200 issues of the population below t90 outside sample 1, default_rng(43)."""
+    taken = {r["key"] for r in sample1}
+    rest = [r for r in pop if r["key"] not in taken]
+    rng = np.random.default_rng(SEED2)
+    idx = sorted(rng.choice(len(rest), N_SAMPLE, replace=False).tolist())
+    keys = [rest[i]["key"] for i in idx]
+    if SAMPLE2_PATH.exists():
+        saved = json.loads(SAMPLE2_PATH.read_text(encoding="utf-8"))
+        assert saved["keys"] == keys, "saved sample 2 differs from the recomputed one"
+    else:
+        SAMPLE2_PATH.write_text(json.dumps(
+            {"seed": SEED2, "population_excluding_sample1": len(rest), "keys": keys},
+            indent=1) + "\n", encoding="utf-8")
+    return [rest[i] for i in idx]
+
+
 def load_descriptions(keys):
     env = load_env(REPO / ".env")
     import psycopg2
@@ -154,15 +188,15 @@ def load_descriptions(keys):
     return out
 
 
-def recent_titles(sample, summary, changes, by_time, times):
-    """{(month, component): [3 most recent training titles]} with as-of labels."""
+def recent_titles(sample, summary, changes, by_time, times, n_recent=N_RECENT):
+    """{(month, component): [n_recent most recent training titles]} with as-of labels."""
     out = {}
     for ym in sorted({r["month"] for r in sample}):
         _s, _m, tr_rows, tr_labels = train_pool(ym, times, by_time, changes)
         need = {c for r in sample if r["month"] == ym for c in r["top5"]}
         for c in need:
             idx = [i for i, la in enumerate(tr_labels) if c in la]
-            idx = sorted(idx, key=lambda i: (tr_rows[i][1], tr_rows[i][0]))[-N_RECENT:][::-1]
+            idx = sorted(idx, key=lambda i: (tr_rows[i][1], tr_rows[i][0]))[-n_recent:][::-1]
             out[(ym, c)] = [summary[tr_rows[i][0]] for i in idx]
     return out
 
@@ -222,19 +256,26 @@ def llm_call(prompt, mode):
             "content": msg.get("content"), "reasoning_content": msg.get("reasoning_content")}
 
 
-def prepare():
+def prepare(mode="on", sample_id=1):
+    """Router splits, t90, population, the chosen sample and its prompts for mode."""
     summary, changes, by_time, times, val, test, t90 = load_router()
     pop, sample = get_sample(val, t90)
+    if sample_id == 2:
+        sample = get_sample2(pop, sample)
+    v2 = mode == "on_v2"
     desc = load_descriptions([r["key"] for r in sample])
     comp_desc = {c["name"]: c["description"] for c in
-                 json.loads(COMPONENTS_PATH.read_text(encoding="utf-8"))["components"]}
-    titles = recent_titles(sample, summary, changes, by_time, times)
+                 json.loads((COMPONENTS_V2_PATH if v2 else COMPONENTS_PATH)
+                            .read_text(encoding="utf-8"))["components"]}
+    titles = recent_titles(sample, summary, changes, by_time, times,
+                           N_RECENT_V2 if v2 else N_RECENT)
     prompts = {r["key"]: build_prompt(r, summary, desc, comp_desc, titles) for r in sample}
     return val, test, t90, pop, sample, prompts
 
 
-def run(mode):
-    _v, _t, _t90, _p, sample, prompts = prepare()
+def run(mode, sample_id=1):
+    assert sample_id == 1 or mode == "on_v2", "sample 2 runs only mode on_v2"
+    _v, _t, _t90, _p, sample, prompts = prepare(mode, sample_id)
     d = OUT / mode
     d.mkdir(parents=True, exist_ok=True)
     t_start = time.perf_counter()
@@ -261,7 +302,7 @@ def q(a, p):
 def report():
     val, test, t90, pop, sample, _prompts = prepare()
     res = {}
-    for mode in MODES:
+    for mode in V1_MODES:
         res[mode] = {}
         for r in sample:
             path = OUT / mode / f"{r['key']}.json"
@@ -301,7 +342,7 @@ def report():
     ap("")
     ap("| mode | invalid | finish_reason=length |")
     ap("|---|---|---|")
-    for mode in MODES:
+    for mode in V1_MODES:
         inv = sum(1 for v in res[mode].values() if v["parsed"] is None)
         ln = sum(1 for v in res[mode].values() if v["finish_reason"] == "length")
         ap(f"| {mode} | {inv}/{len(sample)} | {ln} |")
@@ -311,7 +352,7 @@ def report():
     ap("| mode | wall median (s) | wall p90 (s) | prompt_n median | prompt_n p90 | predicted_n median | predicted_n p90 |")
     ap("|---|---|---|---|---|---|---|")
     med = {}
-    for mode in MODES:
+    for mode in V1_MODES:
         vs = list(res[mode].values())
         w = [v["wall_s"] for v in vs]
         pn = [v["prompt_n"] for v in vs]
@@ -323,7 +364,7 @@ def report():
     ap("")
     ap("| mode | validation (h) | test (h) |")
     ap("|---|---|---|")
-    for mode in MODES:
+    for mode in V1_MODES:
         ap(f"| {mode} | {med[mode] * n_val_low / 3600:.1f} | {med[mode] * n_test_low / 3600:.1f} |")
     ap("")
     ap("## e) Rare components in the sample")
@@ -339,7 +380,7 @@ def report():
     ap("")
     ap("## f) Examples where the 27B changed the router's answer")
     ap("")
-    for mode in MODES:
+    for mode in V1_MODES:
         ch = [r for r in sample if res[mode][r["key"]]["parsed"] not in (None, r["top5"][0])]
         fixed = sum(1 for r in ch if res[mode][r["key"]]["parsed"] in r["final"])
         broke = sum(1 for r in ch if r["top5"][0] in r["final"])
@@ -358,12 +399,14 @@ def report():
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "run" and sys.argv[2] in MODES:
-        run(sys.argv[2])
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "run" and sys.argv[2] in MODES:
+        run(sys.argv[2], int(sys.argv[3]) if len(sys.argv) == 4 else 1)
     elif sys.argv[1:] == ["report"]:
         report()
-    elif sys.argv[1:] == ["prompt"]:
-        _v, _t, _t90, pop, sample, prompts = prepare()
+    elif sys.argv[1:2] == ["prompt"]:
+        mode = sys.argv[2] if len(sys.argv) > 2 else "on"
+        sid = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+        _v, _t, _t90, pop, sample, prompts = prepare(mode, sid)
         print(f"population {len(pop)}; sample {len(sample)}")
         print(prompts[sample[0]["key"]])
     else:
