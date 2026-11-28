@@ -370,6 +370,26 @@ mechanism (novelty, 4.8; the LLM tie-breaker, plan row 6).
 
 Update: class-balanced memory. Against the mass imbalance, two frequency-independent memory sources were added: kNN-prior(k), the kNN(k) score divided by the component's share of the month-M training issues, renormalised, and per-class 1-NN, the maximum cosine to any training issue labelled the component under the same softmax(20) as prototypes. The selection did not change: kNN (k=10), w = 0.25 keeps the best validation top-1 (3512/4733); the best of the new sources reaches 3494 (kNN-prior k=10) and 3492 (per-class 1-NN). The selected test results are therefore unchanged: 74.6% (11759/15754); per component, Connect 68.4%, Declarative Pipelines 48.1% (0 training issues as of 2024-01-01), Optimizer 29.8%, Graph 3.7%. New section d quantifies the SQL magnet: blending the memory increases wrong top-1 predictions toward SQL (validation 435 -> 454, test 1132 -> 1200); Connect's wrong top-1 is still predicted PySpark (371) and SQL (168) on test, Declarative Pipelines SQL (47), Optimizer SQL (58), Graph SQL (13). The prior correction does not cure the mass imbalance; the remaining mechanisms to try are the ones already planned (novelty, 4.8; the LLM tie-breaker, plan row 6).
 
+### 4.10 Experiment 6: the 27B as tie-breaker (closed, negative)
+
+Source: `scripts/router_tiebreak_pilot.py`, `scripts/router_tiebreak_analysis.py`, `scripts/router_component_descriptions.py` -> [docs/router_tiebreak.md](docs/router_tiebreak.md).
+
+**Question.** On the issues where the router is unsure (margin below the 90% threshold of 4.9, t90 = 0.70), does the local 27B (Qwen3.8-27B, IQ3_S quant, same 16 GB GPU) pick the right component more often if it reads the issue and chooses among the router's top-5 candidates?
+
+**Setup.** 2023 validation only; test was not used. 3508 of the 4733 validation issues are below t90 (11309 of the test issues). Sample 1: 200 issues (numpy default_rng(42)); sample 2: 200 more, disjoint (default_rng(43)). Prompt: summary + description (first 1500 characters), then the 5 candidates in router order without scores, each with its JIRA description and its 3 most recent as-of training titles; the answer is one candidate name as JSON. Modes: thinking off; thinking on (reasoning effort medium); v2 (thinking on, with 27B-written as-of descriptions from pre-2023 titles for the 21 of 39 components whose JIRA description is empty, and 8 titles per candidate). Paired comparisons use the exact McNemar test (binomial test on the issues only one system gets right).
+
+**Results.**
+
+- **Ceiling:** the truth is among the 5 candidates in 189/200 issues in both samples (94.5%), so the candidate list is not the bottleneck.
+- **Sample 1, top-1:** router 141 (70.5%), thinking off 137, thinking on 144, v2 140. Thinking on vs router: 22 issues only the 27B gets right, 19 only the router, p = 0.76. Thinking off vs router: 20 vs 24, p = 0.65. Using the 27B only when both modes agree: 142.
+- **Sample 2 (fresh), top-1:** router 141 (70.5%), v2 130 (65.0%); 18 vs 29, p = 0.14. The v2 inputs did not help and, on fresh data, went the wrong way.
+- **Where they disagree:** the most frequent changes are SQL -> Spark Core and Connect -> PySpark or SQL, and the router is usually right. Spark's labels follow which part of the code an issue touches, a house convention the router learns from tens of thousands of issues while the 27B sees it through a handful of titles. The generated descriptions also overlap (the Spark Core one claims shuffle, serialization, UI and I/O, each a component of its own).
+- **A signal that did not replicate:** on sample 1 the 27B looked better when the router's pick had a JIRA description (82 vs 73 of 118); that was the motivation for v2, and v2 failed on sample 2.
+- **Complementarity:** router and 27B are wrong on different issues (sample 1, v2: 21 vs 22 issues only one of them gets right), so picking whichever is right would reach 162/200; nothing tried tells them apart.
+- **Cost:** median 1.2 s (thinking off), 6.6 s (thinking on), 8.5 s (v2) per issue; thinking on for all 11309 doubtful test issues ≈ 20.8 h.
+
+**What it means.** On the hard cases the 27B as tie-breaker is level with the router at best, costs many GPU hours, and better-looking inputs made it worse on fresh data. Experiment 6 is closed as a negative result and the router stays as selected in 4.9. A gate on the router's score gap was designed but not run: chapter 1 is closed at this depth, because the doubtful cases are probably near the limit of what the labels allow (many issues have several valid components, and the labels follow conventions rather than content).
+
 ## 5. Method mistakes caught (and the rule each one produced)
 
 1. **"Best variant per component" chosen on test.** An early per-component table picked the
@@ -444,7 +464,7 @@ ideas that do apply are about memory: two memories, novelty detection, forgettin
 | 3 | Recency weighting and monthly retraining with rolling evaluation (done, see 4.7) | aging | local agent |
 | 4 | Novelty detector: does it catch the first Declarative Pipelines issues? | new components forced into old ones (done, see 4.8) | local agent |
 | 5 | Tossing graph from the JIRA changelog: confusing pairs (done, see 4.5) | real confusions | local agent |
-| 6 | 27B tie-breaker on low-confidence cases, with descriptions and boundary rules | the last stretch | local agent |
+| 6 | 27B tie-breaker on low-confidence cases, with descriptions and boundary rules (done, negative, see 4.10) | the last stretch | Claude Code (long job on the 27B server) |
 | 7 | Label hygiene for the router labels: rename mapping from pre-2023 evidence, multi-component counts, balanced rare-class variant and SQL errors (done, see 4.6) | labels: renames, multi-component, rare classes | local agent |
 
 ## Sources

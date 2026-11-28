@@ -11,6 +11,14 @@ This is a portfolio project: the goal is a working, measured, well-documented
 RAG. It also runs as an HTTP API in Docker (section 9). Scope and limitations
 are documented in [NEXT.md](NEXT.md).
 
+**Chapter 1: issue router.** The idea comes from real L2 support work: deciding which L3 team should get each ticket. A router trained on ~60,000 public Apache Spark issues predicts which component (team) owns a new issue. Measured on 2024-2026 issues that were never used to build or tune it:
+
+- **When it is confident, it routes on its own:** 28.2% of issues, with 92.6% of them correct.
+- **Overall it picks the right component 74.6% of the time.** With a looser threshold it auto-routes 72.3% of issues at 81.5% precision.
+- **A local 27B LLM as tie-breaker did not beat it.** On the doubtful issues it was level with the router at best and would cost ~21 GPU hours on the test set, so the simple model stays and doubtful issues go to a person.
+
+Every experiment, including the negative ones, is in the [research journal](docs/router_journal.md).
+
 ---
 
 ## 1. Dataset and infrastructure
@@ -474,3 +482,5 @@ Aging and recency for the issue router (static vs monthly retraining, recency-we
 Novelty detection for the issue router (issues whose final components are all outside the rolling model's class set: first appearances, harm at the 90% threshold, nn_sim gate; all selection on the 2023 validation slice): [docs/router_novelty.md](docs/router_novelty.md)
 
 Hippocampus (embedding memory) for the issue router (kNN and per-component prototypes over summary_desc embeddings, blended with the rolling model; all selection on the 2023 validation slice): [docs/router_hippocampus.md](docs/router_hippocampus.md)
+
+27B tie-breaker pilot for the issue router (the local 27B choosing among the router's top-5 on low-confidence issues; two validation samples of 200; negative result): [docs/router_tiebreak.md](docs/router_tiebreak.md)

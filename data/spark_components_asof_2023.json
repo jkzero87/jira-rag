@@ -1,0 +1,279 @@
+{
+  "cutoff": "2023-01-01",
+  "based_on": "data/spark_components.json",
+  "components": [
+    {
+      "name": "Block Manager",
+      "description": "Block storage layer in Spark core",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Bug",
+      "description": "(no description)",
+      "source": "generated",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Build",
+      "description": "Build system",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Connect",
+      "description": "The Spark Connect client-side implementation, covering the Python client API (Column, DataFrame, GroupedData, and Window operations), protobuf message definitions, type mappings, and the gRPC communication protocol between remote clients and the Spark server.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "DStreams",
+      "description": "Spark DStreams API",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Declarative Pipelines",
+      "description": "(no description)",
+      "source": "generated",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Deploy",
+      "description": "Covers packaging, distribution, and deployment of Apache Spark, including application submission to cluster managers (standalone, YARN, Kubernetes, cloud), executor/worker lifecycle management, release packaging and shading, and runtime environment configuration (spark-env.sh, SPARK_SUBMIT_OPTS, jar distribution). Use for issues related to how Spark is built, shipped, launched, or configured at the cluster/environment level rather than core engine or API behavior.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Documentation",
+      "description": "Anything related to Spark docs",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "EC2",
+      "description": "EC2 scripts",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Examples",
+      "description": "This component covers the example programs and scripts (in Python, Java, Scala, and R) bundled with Spark, including their creation, updates, bug fixes, and documentation. Issues here relate to running, modifying, or adding to the sample code that demonstrates Spark features and APIs.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Graph",
+      "description": "Covers Spark's graph processing features including the PropertyGraph API, Cypher query support, graph algorithms, and related Python/Scala/Java APIs. Also includes GraphX integration, graph data construction, save/load operations, and graph-related documentation.",
+      "source": "generated",
+      "n_titles_used": 23,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "GraphX",
+      "description": "Graph processing package",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Input/Output",
+      "description": "Covers Spark's data input and output operations, including reading and writing file formats (Parquet, ORC, Avro, CSV, JSON), file system interactions (HDFS, S3, Azure, EFS), file committers, partitioning, compression, and schema handling during data I/O. Route issues here when they involve how Spark reads from or writes to data sources, file format parsing/serialization, or filesystem-level I/O behavior.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Java API",
+      "description": "This component covers the Java-facing API surface of Spark, including Java Dataset/Column/Encoder methods, Java-specific serialization and deserialization, Java-Scala API compatibility, and Java API design or bug issues (e.g., method resolution, overloads, expression functions). Route issues here when they involve the Java API's behavior, usability, or compatibility rather than the underlying Scala/Python implementations.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Kubernetes",
+      "description": "Kubernetes cluster manager backend",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "ML",
+      "description": "Features under the spark.ml package",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "MLlib",
+      "description": "Machine learning library",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Mesos",
+      "description": "Covers Spark's integration with Apache Mesos as a resource manager, including driver/executor submission, cluster scheduling, configuration, security, and related infrastructure. Also encompasses the deprecation and removal of Mesos support from Spark.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Optimizer",
+      "description": "The Optimizer component covers the Catalyst query optimizer's logical plan transformation rules, including join rewrites, filter and column pruning, subquery optimization, statistics/cost estimation, and AQE planning decisions. It also encompasses optimizer rule infrastructure such as tree pattern matching, expression transformation utilities, and metadata handling during query planning.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Pandas API on Spark",
+      "description": "This component covers the pandas-like API in PySpark (pyspark.pandas), including implementing, fixing, and documenting pandas-compatible methods (e.g., Rolling, Expanding, GroupBy, DataFrame/Series operations), ensuring compatibility with specific pandas versions, and handling data I/O (CSV, Parquet, Excel, ORC) through the pandas API.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Project Infra",
+      "description": "Covers the project's build, CI/CD, and release infrastructure, including GitHub Actions workflows, Docker image builds (spark-docker), dependency pinning/upgrades, and release tooling. Use for issues related to CI pipelines, infrastructure images, protobuf/buf tooling, and the automated release process.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Protobuf",
+      "description": "This component covers Spark's support for the Protobuf data format, including reading/writing Protobuf data, schema evolution, descriptor file handling, and integration with Structured Streaming and Python APIs. It also encompasses build tooling (protoc, protoc-jar-maven-plugin), error handling, and documentation for Protobuf-related functionality.",
+      "source": "generated",
+      "n_titles_used": 19,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "PySpark",
+      "description": "Spark Python API",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "R",
+      "description": "This component covers the SparkR package, the R interface to Apache Spark, including its API surface (new functions, namespace support, Arrow integration), R version compatibility, CRAN packaging and distribution, and related testing infrastructure.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "SQL",
+      "description": "Spark SQL module",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Scheduler",
+      "description": "DAG schedulers or Task Schedulers in Spark core",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Security",
+      "description": "This component covers authentication (Kerberos, LDAP, mTLS), encryption (SSL/TLS, data at rest), vulnerability management (CVEs in dependencies), and protection of sensitive information (log redaction, delegation token handling) in Apache Spark. Route issues related to security vulnerabilities, credential management, encryption configuration, or exposure of sensitive data here.",
+      "source": "generated",
+      "n_titles_used": 25,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Shuffle",
+      "description": "Covers Spark's shuffle mechanism for redistributing data between stages, including push-based shuffle, external shuffle service (ESS), shuffle merge, shuffle index and block management, and shuffle file/state lifecycle. Also includes shuffle-related infrastructure such as corruption detection, error handling, performance optimizations, and shuffle service configuration.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Spark Core",
+      "description": "Spark Core covers the fundamental runtime infrastructure of Spark, including task scheduling, executor lifecycle management, shuffle, serialization (including Protobuf), RPC endpoints, metrics, UI, and core data structures. It also encompasses error handling, configuration, and low-level I/O concerns that underpin all higher-level Spark modules.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Spark Docker",
+      "description": "This component covers the Apache Spark official Docker image project (apache/spark-docker), including Dockerfile maintenance, image builds, testing workflows, and related infrastructure for distributing Spark via Docker.",
+      "source": "generated",
+      "n_titles_used": 8,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Spark Shell",
+      "description": "Spark interactive shell",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Spark Submit",
+      "description": "Spark's submission gateway and launcher library",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "SparkR",
+      "description": "R language support",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Structured Streaming",
+      "description": "Spark Streaming with DataFrames, Datasets and SQL",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Tests",
+      "description": "Unit tests in various components",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "UDF",
+      "description": "Frictionless UDF",
+      "source": "jira",
+      "n_titles_used": 0,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Web UI",
+      "description": "Covers the Spark Web UI (both live and history server), including its pages, data serialization (JSON/Protobuf), rendering, API endpoints, and related infrastructure such as the History Server's KVStore and proxy configuration.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "Windows",
+      "description": "This component covers Windows-specific bugs, feature requests, and configuration issues related to running Apache Spark on Windows, including batch script problems (spark-shell, spark-submit, spark-class), path and environment variable handling (spaces, quotes, SPARK_HOME, SPARK_MOUNTED_CLASSPATH), and Windows-only features such as the history server, WAL recovery, and Cygwin/MSYS compatibility.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    },
+    {
+      "name": "YARN",
+      "description": "Spark's integration with YARN as a cluster manager, covering the YARN client, ApplicationMaster, resource allocation, shuffle service, and cluster communication. Also includes YARN-specific features such as dynamic allocation, decommissioning, timeline service, and cluster metrics.",
+      "source": "generated",
+      "n_titles_used": 40,
+      "cutoff": "2023-01-01"
+    }
+  ]
+}
