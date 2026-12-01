@@ -82,7 +82,7 @@ def answer(question, contexts):
         "temperature": TEMPERATURE,
         "max_tokens": MAX_TOKENS,
         "stream": False,
-        "chat_template_kwargs": {"enable_thinking": False},
+        "chat_template_kwargs": {"enable_thinking": False, "reasoning_effort": "none"},
     }
     req = urllib.request.Request(query_parse.LLAMA_URL, data=json.dumps(body).encode(),
                                  headers=query_parse.llm_headers())
