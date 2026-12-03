@@ -168,7 +168,7 @@ _USER_TEMPLATE = "Question: {question}\nExtract the filter form."
 # ---------------------------------------------------------------------------
 # LLM call
 # ---------------------------------------------------------------------------
-def _call_llm(messages, temperature=0.0, max_tokens=1024, enable_thinking=None):
+def _call_llm(messages, temperature=0.0, max_tokens=2048, enable_thinking=None):
     body = {
         "model": MODEL,
         "messages": messages,
@@ -179,7 +179,10 @@ def _call_llm(messages, temperature=0.0, max_tokens=1024, enable_thinking=None):
                             "json_schema": {"schema": _JSON_SCHEMA}},
     }
     if enable_thinking is not None:
-        body["chat_template_kwargs"] = {"enable_thinking": enable_thinking}
+        kwargs = {"enable_thinking": enable_thinking}
+        if not enable_thinking:
+            kwargs["reasoning_effort"] = "none"
+        body["chat_template_kwargs"] = kwargs
     data = json.dumps(body).encode()
     req = urllib.request.Request(LLAMA_URL, data=data, headers=llm_headers())
     with urllib.request.urlopen(req, timeout=300) as resp:

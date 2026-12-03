@@ -81,7 +81,7 @@ TOPK = 5
 N_RECENT = 3
 DESC_CHARS = 1500
 MODES = {
-    "off": {"max_tokens": 64, "chat_template_kwargs": {"enable_thinking": False}},
+    "off": {"max_tokens": 64, "chat_template_kwargs": {"enable_thinking": False, "reasoning_effort": "none"}},
     "on": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True},
            "reasoning_effort": "medium"},
     "on_v2": {"max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": True},
