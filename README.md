@@ -484,3 +484,4 @@ Novelty detection for the issue router (issues whose final components are all ou
 Hippocampus (embedding memory) for the issue router (kNN and per-component prototypes over summary_desc embeddings, blended with the rolling model; all selection on the 2023 validation slice): [docs/router_hippocampus.md](docs/router_hippocampus.md)
 
 27B tie-breaker pilot for the issue router (the local 27B choosing among the router's top-5 on low-confidence issues; two validation samples of 200; negative result): [docs/router_tiebreak.md](docs/router_tiebreak.md)
+Data dictionary: docs/data_dictionary.md
