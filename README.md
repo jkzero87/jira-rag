@@ -58,6 +58,9 @@ Supporting SQL:
 
 Python dependencies: see [requirements.txt](requirements.txt).
 
+License: the [MIT LICENSE](LICENSE) covers the code in this repository, not
+the Apache JIRA data ingested from the public Jira REST API.
+
 ## 2. Architecture
 
 <!-- source: NEXT.md ("Scope", "Rule: retrieval experiments on GPU, 27B stopped"), src/jira_rag/ module layout -->
@@ -124,6 +127,21 @@ Strategy progression (recall@10 and MRR, overall and by type):
 | `summary_desc` — vector on summary + description | overall | 40 | 0.4571 | 0.5535 | 0.5147 |
 | `summary_desc_filtered` — + parser-driven SQL `WHERE` | overall | 40 | 0.6519 | 0.7390 | 0.7202 |
 | `summary_desc_rerank` — + bge-reranker-v2-m3 (routed) | overall | 40 | 0.7115 | 0.7790 | 0.7567 |
+
+Note: G07 was a few-shot example in the parser prompt, so its score was not
+valid; it has been replaced in the prompt. The numbers below were measured
+with the old prompt and have not been re-run with the new one; they are
+recomputed without G07 by
+[eval/recall_without_g07.py](eval/recall_without_g07.py).
+
+Overall, without G07:
+
+| Strategy (cumulative) | Scope | n | recall@5 | recall@10 | MRR |
+|---|---|---:|---:|---:|---:|
+| `summary_only` — vector on summary text | overall | 39 | 0.3825 | 0.4910 | 0.4573 |
+| `summary_desc` — vector on summary + description | overall | 39 | 0.4560 | 0.5421 | 0.5193 |
+| `summary_desc_filtered` — + parser-driven SQL `WHERE` | overall | 39 | 0.6429 | 0.7323 | 0.7131 |
+| `summary_desc_rerank` — + bge-reranker-v2-m3 (routed) | overall | 39 | 0.7041 | 0.7733 | 0.7505 |
 
 By type, `summary_desc_rerank` (chosen configuration):
 
@@ -197,6 +215,9 @@ Overall:
 | total generation time | 299.1 s (~5.0 min) |
 | total prompt tokens | 106,165 |
 | total completion tokens | 7,983 |
+
+G07 is among the 40 questions and is affected by the same parser-prompt leak
+(see section 3), so its score is also not valid.
 
 By type:
 
@@ -277,7 +298,9 @@ distillation, held-out question set) are listed under "Parked" in
 - **Small gold set, and it was used during tuning.** All 40 questions in
   [eval/gold.jsonl](eval/gold.jsonl) were also the set used to pick
   strategies and configurations; the reported numbers are in-sample and
-  overfitting risk is real. There is no held-out set yet.
+  overfitting risk is real. There is no held-out set yet. G07 is worse still:
+  it was a few-shot example in the parser prompt, so its score was not valid
+  (section 3).
 - **`hit` measures citation, not fidelity.** The grader checks whether the
   answer cites a gold issue key and whether all cited keys are in context. It
   does not check that the prose is true to the source: in G01 one sentence

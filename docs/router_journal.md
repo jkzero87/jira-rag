@@ -17,7 +17,7 @@ The project narrative comes from real work, not from a job posting:
 - **EA (data):** the need is an agent over a data warehouse that answers exact figures fast.
 
 jira-rag already had a cited-answer RAG over Apache Spark JIRA issues (retrieval recall@10
-0.55 → 0.78, 39/40 answers correct, 0 invented citations) and an API layer (FastAPI, API keys,
+0.55 → 0.78, 39/40 answers cite a correct issue, 0 invented citations) and an API layer (FastAPI, API keys,
 rate limits, CI, image on ghcr.io). Chapter 1 adds the Amadeus problem on public data:
 **given a new Spark issue, which component should own it?**
 
